@@ -1,0 +1,1304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgriSense — Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#0d2818;--pine:#1a4731;--sage:#2d7a4f;--mint:#52b788;--foam:#d8f3dc;
+  --cream:#f5f0e8;--gold:#c9a84c;--gold-bg:#fdf3db;
+  --text:#1a2e1c;--muted:#5a7060;--border:#d8e4dc;
+  --white:#fff;--card-sh:0 2px 16px rgba(13,40,24,.08);--rad:14px;--sw:256px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Outfit',sans-serif;background:var(--cream);color:var(--text);display:flex;min-height:100vh}
+
+/* SIDEBAR */
+.sb{width:var(--sw);min-height:100vh;background:var(--forest);display:flex;flex-direction:column;position:fixed;top:0;left:0;z-index:100}
+.sb-logo{padding:28px 22px 22px;display:flex;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-logo-icon{width:36px;height:36px;background:rgba(82,183,136,.15);border:1px solid rgba(82,183,136,.3);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.sb-logo-name{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:700;color:var(--mint)}
+.sb-user{padding:18px 22px;border-bottom:1px solid rgba(255,255,255,.07)}
+.sb-av{width:42px;height:42px;border-radius:50%;background:var(--pine);border:2px solid rgba(82,183,136,.3);display:flex;align-items:center;justify-content:center;font-size:1.1rem;font-weight:700;color:var(--mint);margin-bottom:10px}
+.sb-un{font-size:.9rem;font-weight:600;color:#fff}
+.sb-ur{font-size:.75rem;color:rgba(255,255,255,.4);margin-top:2px}
+.sb-nav{flex:1;padding:14px 0;overflow-y:auto}
+.sb-section-label{font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:1.3px;color:rgba(255,255,255,.25);padding:12px 22px 6px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:10px 22px;cursor:pointer;color:rgba(255,255,255,.5);font-size:.88rem;font-weight:500;transition:all .15s;border-left:3px solid transparent;text-decoration:none}
+.nav-item:hover{background:rgba(82,183,136,.08);color:rgba(255,255,255,.8)}
+.nav-item.active{background:rgba(82,183,136,.13);color:var(--mint);border-left-color:var(--mint)}
+.nav-item svg{width:17px;height:17px;flex-shrink:0}
+.sb-footer{padding:14px 22px;border-top:1px solid rgba(255,255,255,.07)}
+.logout-btn{display:flex;align-items:center;gap:10px;width:100%;padding:10px 14px;background:rgba(192,57,43,.12);border:1px solid rgba(192,57,43,.2);border-radius:8px;color:#e88;font-size:.85rem;font-weight:500;cursor:pointer;transition:background .2s;text-decoration:none}
+.logout-btn:hover{background:rgba(192,57,43,.25)}
+.logout-btn svg{width:15px;height:15px}
+
+/* MAIN */
+.main{margin-left:var(--sw);flex:1;display:flex;flex-direction:column}
+.topbar{background:var(--white);padding:0 36px;height:62px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:50}
+.topbar-title{font-family:'Cormorant Garamond',serif;font-size:1.35rem;font-weight:700;color:var(--text)}
+.topbar-user{font-size:.85rem;font-weight:600;color:var(--muted)}
+.content{padding:30px 36px}
+
+/* SECTIONS */
+.section{display:none}.section.active{display:block}
+
+/* STAT GRID */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;margin-bottom:28px}
+.stat-card{background:var(--white);border-radius:var(--rad);padding:22px;box-shadow:var(--card-sh);position:relative;overflow:hidden}
+.stat-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:3px}
+.stat-card.g::after{background:var(--mint)}.stat-card.o::after{background:var(--gold)}
+.stat-card.p::after{background:#9b59b6}.stat-card.b::after{background:#3498db}
+.stat-num{font-family:'Cormorant Garamond',serif;font-size:2.4rem;font-weight:700;color:var(--text)}
+.stat-label{font-size:.8rem;color:var(--muted);font-weight:500;margin-top:4px}
+.stat-icon{position:absolute;top:18px;right:18px;width:38px;height:38px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:1.1rem}
+.stat-card.g .stat-icon{background:var(--foam)}.stat-card.o .stat-icon{background:var(--gold-bg)}
+.stat-card.p .stat-icon{background:#f5eeff}.stat-card.b .stat-icon{background:#e8f4fd}
+
+/* CARD */
+.card{background:var(--white);border-radius:var(--rad);box-shadow:var(--card-sh);margin-bottom:22px;overflow:hidden}
+.card-head{padding:18px 26px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.card-title{font-size:.97rem;font-weight:700;color:var(--text);display:flex;align-items:center;gap:10px}
+.card-icon{width:30px;height:30px;border-radius:8px;background:var(--foam);display:flex;align-items:center;justify-content:center;font-size:.85rem}
+.card-body{padding:26px}
+
+/* FORM */
+.form-grid-2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.form-grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:18px}
+.fl{display:flex;flex-direction:column;gap:6px}
+.fl label{font-size:.73rem;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--muted)}
+.fl input,.fl select{padding:10px 13px;border:1.5px solid var(--border);border-radius:9px;font-family:'Outfit',sans-serif;font-size:.9rem;color:var(--text);background:var(--cream);outline:none;transition:border-color .2s,box-shadow .2s;}
+.fl input:focus,.fl select:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(82,183,136,.13);background:#fff}
+
+/* UPLOAD ZONE */
+.upload-zone{border:2px dashed #c0d5c8;border-radius:12px;padding:36px;text-align:center;cursor:pointer;transition:all .2s;position:relative;background:#f8fdf9;}
+.upload-zone:hover{border-color:var(--mint);background:var(--foam)}
+.upload-zone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+.upload-icon{font-size:2.4rem;margin-bottom:10px}
+.upload-zone p{font-size:.88rem;color:var(--muted)}
+.upload-zone strong{color:var(--text)}
+.preview-wrap{margin-top:16px;display:none;text-align:center}
+.preview-wrap img{max-height:180px;max-width:100%;border-radius:10px;border:2px solid var(--foam)}
+
+/* BUTTONS */
+.btn{padding:10px 22px;border-radius:9px;font-family:'Outfit',sans-serif;font-size:.9rem;font-weight:600;cursor:pointer;border:none;transition:transform .1s,opacity .15s;display:inline-flex;align-items:center;gap:8px;}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--forest);color:#fff}.btn-primary:hover{background:var(--pine)}
+.btn-outline{background:transparent;color:var(--forest);border:1.5px solid var(--forest)}.btn-outline:hover{background:var(--foam)}
+.btn-danger{background:#c0392b;color:#fff}.btn-danger:hover{opacity:.88}
+.btn-sm{padding:7px 15px;font-size:.82rem}
+
+/* RESULT BOX */
+.result-box{background:linear-gradient(135deg,var(--forest),var(--sage));border-radius:12px;padding:22px 26px;color:#fff;margin-top:18px;display:none;animation:fadeUp .3s ease;}
+.result-box.show{display:block}
+.result-box.err-box{background:linear-gradient(135deg,#7b1d1d,#c0392b)}
+.result-label{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1.1px;opacity:.6;margin-bottom:6px}
+.result-value{font-family:'Cormorant Garamond',serif;font-size:1.55rem;font-weight:700;margin-bottom:6px}
+.result-sub{font-size:.87rem;opacity:.78;line-height:1.6}
+.result-badge{display:inline-block;padding:3px 10px;border-radius:20px;background:rgba(255,255,255,.15);font-size:.76rem;font-weight:600;margin-top:10px}
+.result-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.result-chat-btn{padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(255,255,255,.14);color:#fff;font-size:.8rem;font-weight:600;cursor:pointer;font-family:'Outfit',sans-serif}
+.result-chat-btn:hover{background:rgba(255,255,255,.22)}
+.form-help{font-size:.8rem;color:var(--muted);line-height:1.6;margin-top:12px}
+.crop-top-list{display:grid;gap:8px;margin-top:14px}
+.crop-top-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.12);font-size:.84rem}
+.crop-top-item strong{font-weight:700}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* AI SOIL RESULT PANEL */
+.soil-ai-panel{margin-top:20px;display:none;border-radius:14px;overflow:hidden;box-shadow:0 4px 24px rgba(13,40,24,.12);animation:fadeUp .4s ease;}
+.soil-ai-panel.show{display:block}
+.soil-header{padding:24px 28px;background:linear-gradient(135deg,var(--forest),var(--pine));color:#fff;display:flex;align-items:center;gap:16px;}
+.soil-color-dot{width:40px;height:40px;border-radius:50%;border:3px solid rgba(255,255,255,.3);flex-shrink:0}
+.soil-header h3{font-family:'Cormorant Garamond',serif;font-size:1.6rem;font-weight:700}
+.soil-header p{font-size:.85rem;opacity:.7;margin-top:2px}
+.soil-body{background:var(--white);padding:0}
+.soil-section{padding:20px 28px;border-bottom:1px solid var(--border)}
+.soil-section:last-child{border-bottom:none}
+.soil-section-title{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:12px}
+.soil-desc{font-size:.93rem;line-height:1.7;color:var(--text)}
+.soil-props{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:4px}
+.soil-prop{background:var(--cream);border-radius:10px;padding:14px;text-align:center}
+.soil-prop-val{font-family:'Cormorant Garamond',serif;font-size:1.2rem;font-weight:700;color:var(--text)}
+.soil-prop-key{font-size:.72rem;color:var(--muted);font-weight:500;margin-top:3px}
+.crop-tags{display:flex;flex-wrap:wrap;gap:8px}
+.crop-tag{padding:6px 14px;border-radius:20px;background:var(--foam);color:var(--sage);font-size:.85rem;font-weight:600}
+.soil-history-note{background:linear-gradient(90deg,var(--gold-bg),#fffdf5);border:1px solid rgba(201,168,76,.3);border-radius:10px;padding:14px 18px;font-size:.87rem;line-height:1.65;color:var(--text);}
+.soil-history-note strong{color:var(--sage)}
+
+/* AI LOADING */
+.ai-loading{background:var(--white);border-radius:12px;padding:32px;text-align:center;border:2px solid var(--border);margin-top:18px;display:none;}
+.ai-loading.show{display:block}
+.loader{display:inline-flex;gap:6px;margin-bottom:14px}
+.loader span{width:10px;height:10px;border-radius:50%;background:var(--mint);animation:bounce .6s infinite alternate;}
+.loader span:nth-child(2){animation-delay:.15s}
+.loader span:nth-child(3){animation-delay:.3s}
+@keyframes bounce{from{transform:translateY(0);opacity:.5}to{transform:translateY(-10px);opacity:1}}
+.ai-loading p{font-size:.9rem;color:var(--muted)}
+
+/* ═══ SOIL CHATBOT ═══ */
+.chatbot-wrap{margin-top:22px;border-radius:14px;overflow:hidden;border:1.5px solid var(--border);background:var(--white)}
+.chatbot-head{background:linear-gradient(135deg,var(--pine),var(--sage));padding:16px 22px;display:flex;align-items:center;justify-content:space-between}
+.chatbot-head-left{display:flex;align-items:center;gap:12px}
+.chatbot-head h4{color:#fff;font-size:.97rem;font-weight:700}
+.chatbot-head p{color:rgba(255,255,255,.65);font-size:.78rem;margin-top:2px}
+.chat-lang-toggle{display:flex;gap:6px}
+.lang-btn{padding:5px 14px;border-radius:20px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:rgba(255,255,255,.8);font-size:.78rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Outfit',sans-serif;}
+.lang-btn.active{background:rgba(255,255,255,.2);color:#fff;border-color:rgba(255,255,255,.7)}
+.chatbot-messages{height:340px;overflow-y:auto;padding:18px 20px;display:flex;flex-direction:column;gap:12px;background:#f9fdf9}
+.chat-msg{max-width:80%;padding:11px 15px;border-radius:12px;font-size:.88rem;line-height:1.6;animation:fadeUp .2s ease}
+.chat-msg.user{background:var(--forest);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.chat-msg.bot{background:var(--white);color:var(--text);align-self:flex-start;border:1px solid var(--border);border-bottom-left-radius:4px}
+.chat-msg.bot.typing{opacity:.6}
+.chat-quick{padding:10px 18px;border-top:1px solid var(--border);display:flex;gap:8px;flex-wrap:wrap;background:#f5f9f6}
+.quick-chip{padding:5px 13px;border-radius:20px;border:1px solid var(--border);background:var(--white);font-size:.78rem;color:var(--text);cursor:pointer;transition:all .15s;font-family:'Outfit',sans-serif;}
+.quick-chip:hover{border-color:var(--mint);background:var(--foam);color:var(--sage)}
+.chatbot-input{display:flex;border-top:1px solid var(--border)}
+.chatbot-input input{flex:1;padding:14px 18px;border:none;outline:none;font-family:'Outfit',sans-serif;font-size:.9rem;color:var(--text);background:var(--white)}
+.chatbot-input button{padding:14px 22px;background:var(--forest);color:#fff;border:none;cursor:pointer;font-size:.88rem;font-weight:600;transition:background .2s;font-family:'Outfit',sans-serif;}
+.chatbot-input button:hover{background:var(--pine)}
+
+/* TABLE */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:.87rem}
+th{text-align:left;padding:10px 16px;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.9px;color:var(--muted);border-bottom:2px solid var(--border)}
+td{padding:12px 16px;border-bottom:1px solid #f0f5f1;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#f9fdf9}
+.pill{display:inline-block;padding:2px 10px;border-radius:20px;font-size:.73rem;font-weight:600}
+.pill-g{background:var(--foam);color:var(--sage)}
+.pill-o{background:var(--gold-bg);color:#a07820}
+.pill-p{background:#f5eeff;color:#7d3c98}
+.pill-b{background:#e8f4fd;color:#2471a3}
+.empty-state{text-align:center;padding:40px;color:var(--muted)}
+.empty-state .ei{font-size:2.5rem;margin-bottom:10px}
+
+/* CHIPS / WEATHER */
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:20px}
+.chip{padding:9px 18px;border-radius:30px;border:1.5px solid var(--border);background:var(--white);font-size:.88rem;font-weight:500;cursor:pointer;transition:all .15s;color:var(--text);}
+.chip:hover{border-color:var(--mint);background:var(--foam)}
+.chip.selected{background:var(--forest);color:#fff;border-color:var(--forest)}
+.crop-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:4px}
+.crop-cell{padding:12px 16px;border-radius:10px;background:var(--foam);color:var(--sage);font-size:.88rem;font-weight:600;display:flex;align-items:center;gap:8px;}
+
+/* QUICK LINKS */
+.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px;margin-bottom:22px}
+
+/* TOAST */
+#toast{position:fixed;bottom:24px;right:24px;background:var(--forest);color:#fff;padding:11px 20px;border-radius:10px;font-size:.88rem;font-weight:500;box-shadow:0 6px 28px rgba(0,0,0,.2);transform:translateY(80px);opacity:0;transition:all .3s;z-index:9999;}
+#toast.show{transform:translateY(0);opacity:1}
+
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#c0d4c8;border-radius:3px}
+@media(max-width:1100px){.stat-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:768px){
+  .sb{display:none}.main{margin-left:0}
+  .stat-grid{grid-template-columns:1fr}.content{padding:20px 16px}
+  .topbar{padding:0 16px}.form-grid-2,.form-grid-3{grid-template-columns:1fr}
+  .soil-props{grid-template-columns:1fr 1fr}.crop-grid{grid-template-columns:1fr 1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sb">
+  <div class="sb-logo">
+    <div class="sb-logo-icon">🌾</div>
+    <span class="sb-logo-name">AgriSense</span>
+  </div>
+  <div class="sb-user">
+    <div class="sb-av">{{ initial }}</div>
+    <div class="sb-un">{{ full_name }}</div>
+    <div class="sb-ur">@{{ username }}</div>
+  </div>
+  <nav class="sb-nav">
+    <div class="sb-section-label">Overview</div>
+    <a class="nav-item active" href="#" onclick="show('overview');return false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</a>
+    <div class="sb-section-label">Predictions</div>
+    <a class="nav-item" href="#" onclick="show('soil');return false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22V12M12 12C12 7 6 3 6 3s-1 6 6 9zM12 12c0-5 6-9 6-9s1 6-6 9z"/></svg>Soil Analysis <span style="font-size:.65rem;background:var(--mint);color:#fff;padding:1px 7px;border-radius:10px;margin-left:4px">AI</span></a>
+    <a class="nav-item" href="#" onclick="show('leaf');return false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>Leaf Disease</a>
+    <a class="nav-item" href="#" onclick="show('crop');return false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>Crop Recommendation</a>
+    <a class="nav-item" href="#" onclick="show('weather');return false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9z"/></svg>Weather Advisor</a>
+    <div class="sb-section-label">Records</div>
+    <a class="nav-item" href="#" onclick="show('history');return false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="12 8 12 12 14 14"/><path d="M3.05 11a9 9 0 1 0 .5-4.5"/><polyline points="3 3 3 7 7 7"/></svg>Prediction History</a>
+  </nav>
+  <div class="sb-footer">
+    <a class="logout-btn" href="/logout">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sign Out</a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title" id="page-title">Dashboard</div>
+    <div class="topbar-user">@{{ username }}</div>
+  </header>
+
+  <div class="content">
+
+    <!-- ═══ OVERVIEW ═══ -->
+    <div class="section active" id="s-overview">
+      <div class="stat-grid">
+        <div class="stat-card g"><div class="stat-icon">📊</div><div class="stat-num">{{ stats.total }}</div><div class="stat-label">Total Predictions</div></div>
+        <div class="stat-card o"><div class="stat-icon">🌱</div><div class="stat-num">{{ stats.soil }}</div><div class="stat-label">Soil Analyses</div></div>
+        <div class="stat-card p"><div class="stat-icon">🍃</div><div class="stat-num">{{ stats.leaf }}</div><div class="stat-label">Disease Checks</div></div>
+        <div class="stat-card b"><div class="stat-icon">🌾</div><div class="stat-num">{{ stats.crop }}</div><div class="stat-label">Crop Recommendations</div></div>
+      </div>
+      <div class="quick-grid">
+        <div class="card">
+          <div class="card-head"><div class="card-title"><div class="card-icon">🌾</div>Top Crops Recommended</div></div>
+          <div class="card-body" style="padding:16px 0">
+            {% if stats.top_crops %}
+              {% for c in stats.top_crops %}
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 24px;border-bottom:1px solid var(--border)">
+                <span style="font-weight:600">🌾 {{ c.crop }}</span><span class="pill pill-g">{{ c.c }}×</span>
+              </div>{% endfor %}
+            {% else %}<div class="empty-state"><div class="ei">🌱</div><p>No data yet</p></div>{% endif %}
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title"><div class="card-icon">🍃</div>Top Detected Diseases</div></div>
+          <div class="card-body" style="padding:16px 0">
+            {% if stats.top_diseases %}
+              {% for d in stats.top_diseases %}
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 24px;border-bottom:1px solid var(--border)">
+                <span style="font-weight:600;font-size:.87rem">🍃 {{ d.disease }}</span><span class="pill pill-p">{{ d.c }}×</span>
+              </div>{% endfor %}
+            {% else %}<div class="empty-state"><div class="ei">🔬</div><p>No data yet</p></div>{% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-icon">⚡</div>Quick Actions</div></div>
+        <div class="card-body" style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="show('soil')">🌱 Analyse Soil (AI)</button>
+          <button class="btn btn-primary" onclick="show('leaf')">🍃 Check Leaf Disease</button>
+          <button class="btn btn-primary" onclick="show('crop')">🌾 Crop Recommendation</button>
+          <button class="btn btn-outline" onclick="show('history')">📋 View History</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SOIL ANALYSIS ═══ -->
+    <div class="section" id="s-soil">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="card-icon" style="background:#e8f5e9">🌱</div>
+            Soil Analysis
+            <span style="font-size:.72rem;background:linear-gradient(90deg,var(--mint),var(--sage));color:#fff;padding:2px 9px;border-radius:10px;font-weight:600">AI Powered</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <p style="color:var(--muted);font-size:.9rem;margin-bottom:20px">Upload any soil image — Claude AI will instantly identify the soil type and provide its full agricultural profile, crop recommendations, and care guide.</p>
+          <div class="upload-zone" id="soil-zone">
+            <input type="file" id="soil-file" accept="image/*" onchange="previewImg('soil')">
+            <div class="upload-icon">📸</div>
+            <p><strong>Click to upload</strong> or drag &amp; drop a soil image</p>
+            <p style="font-size:.8rem;margin-top:4px;opacity:.7">JPG, PNG, WEBP — up to 10 MB</p>
+          </div>
+          <div class="preview-wrap" id="soil-preview"><img id="soil-prev-img" src="" alt="Soil preview"></div>
+          <div style="margin-top:18px">
+            <button class="btn btn-primary" id="soil-btn" onclick="analyseSoil()">🔍 Analyse Soil with AI</button>
+          </div>
+
+          <div class="ai-loading" id="soil-loading">
+            <div class="loader"><span></span><span></span><span></span></div>
+            <p><strong>Claude AI is analysing your soil image…</strong></p>
+            <p style="margin-top:6px;font-size:.82rem">Identifying soil type, extracting properties, and compiling agricultural history</p>
+          </div>
+
+          <div class="soil-ai-panel" id="soil-ai-panel">
+            <div class="soil-header" id="soil-ai-header">
+              <div class="soil-color-dot" id="soil-ai-dot"></div>
+              <div>
+                <h3 id="soil-ai-name">—</h3>
+                <p id="soil-ai-tagline">—</p>
+              </div>
+            </div>
+            <div class="soil-body">
+              <div class="soil-section">
+                <div class="soil-section-title">Description</div>
+                <p class="soil-desc" id="soil-ai-desc">—</p>
+              </div>
+              <div class="soil-section">
+                <div class="soil-section-title">Properties</div>
+                <div class="soil-props" id="soil-ai-props"></div>
+              </div>
+              <div class="soil-section">
+                <div class="soil-section-title">Recommended Crops</div>
+                <div class="crop-tags" id="soil-ai-crops"></div>
+              </div>
+              <div class="soil-section">
+                <div class="soil-section-title">Agricultural History</div>
+                <div class="soil-history-note" id="soil-ai-history">—</div>
+              </div>
+              <div class="soil-section">
+                <div class="soil-section-title">Care &amp; Fertilisation</div>
+                <p class="soil-desc" id="soil-ai-care">—</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ═══ SOIL AI CHATBOT (English + Telugu) ═══ -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title">
+            <div class="card-icon" style="background:#e8f5e9">💬</div>
+            Soil AI Chatbot
+            <span style="font-size:.65rem;background:var(--gold);color:#fff;padding:1px 8px;border-radius:10px;font-weight:600">EN / తెలుగు</span>
+          </div>
+        </div>
+        <div class="card-body" style="padding:0">
+          <div class="chatbot-wrap">
+            <div class="chatbot-head">
+              <div class="chatbot-head-left">
+                <div style="font-size:1.5rem">🌾</div>
+                <div>
+                  <h4>AgriSense Assistant</h4>
+                  <p id="chat-subtitle">Ask me anything about soil, crops &amp; farming</p>
+                </div>
+              </div>
+              <div class="chat-lang-toggle">
+                <button class="lang-btn active" id="btn-en" onclick="setLang('english')">English</button>
+                <button class="lang-btn" id="btn-te" onclick="setLang('telugu')">తెలుగు</button>
+              </div>
+            </div>
+            <div class="chatbot-messages" id="chat-messages">
+              <!-- Welcome message injected by JS -->
+            </div>
+            <div class="chat-quick" id="chat-quick-chips"></div>
+            <div class="chatbot-input">
+              <input type="text" id="chat-input" placeholder="Ask about soil, crops, fertilizers…" onkeydown="if(event.key==='Enter')sendChat()">
+              <button onclick="sendChat()">Send ➤</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Soil History Table -->
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-icon">📋</div>Recent Soil Analyses</div></div>
+        <div class="card-body" style="padding:0"><div class="table-wrap"><table>
+          <thead><tr><th>Date &amp; Time</th><th>Soil Type</th><th>Crops Recommended</th></tr></thead>
+          <tbody id="soil-tbody">
+            {% if soil_history %}
+              {% for r in soil_history %}
+              <tr>
+                <td style="font-size:.8rem;color:var(--muted)">{{ r.timestamp }}</td>
+                <td><span class="pill pill-g">{{ r.soil_type }}</span></td>
+                <td style="font-size:.83rem">{{ r.crops }}</td>
+              </tr>{% endfor %}
+            {% else %}
+            <tr><td colspan="3"><div class="empty-state"><div class="ei">🌱</div><p>No soil analyses yet.</p></div></td></tr>
+            {% endif %}
+          </tbody>
+        </table></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ LEAF DISEASE ═══ -->
+    <div class="section" id="s-leaf">
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-icon" style="background:#f5eeff">🍃</div>Leaf Disease Detection</div></div>
+        <div class="card-body">
+          <p style="color:var(--muted);font-size:.9rem;margin-bottom:20px">Upload a plant leaf image — Claude AI will detect disease and recommend treatment.</p>
+          <div class="upload-zone" id="leaf-zone">
+            <input type="file" id="leaf-file" accept="image/*" onchange="previewImg('leaf')">
+            <div class="upload-icon">🍃</div>
+            <p><strong>Click to upload</strong> or drag &amp; drop a leaf image</p>
+            <p style="font-size:.8rem;margin-top:4px;opacity:.7">JPG, PNG, WEBP — up to 10 MB</p>
+          </div>
+          <div class="preview-wrap" id="leaf-preview"><img id="leaf-prev-img" src="" alt="Leaf preview"></div>
+          <div style="margin-top:18px">
+            <button class="btn btn-primary" id="leaf-btn" onclick="detectLeaf()">🔬 Detect Disease with AI</button>
+          </div>
+          <div class="ai-loading" id="leaf-loading">
+            <div class="loader"><span></span><span></span><span></span></div>
+            <p><strong>AI is analysing the leaf image…</strong></p>
+          </div>
+          <div class="result-box" id="leaf-result">
+            <div class="result-label">Disease Detected</div>
+            <div class="result-value" id="leaf-disease">—</div>
+            <div class="result-label" style="margin-top:14px">Recommended Treatment</div>
+            <div class="result-sub" id="leaf-fert">—</div>
+            <div class="result-badge" id="leaf-conf">—</div>
+            <div class="result-actions">
+              <button class="result-chat-btn" type="button" onclick="askFromResult('leaf')">Ask chatbot about this disease</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-icon">📋</div>Recent Disease Checks</div></div>
+        <div class="card-body" style="padding:0"><div class="table-wrap"><table>
+          <thead><tr><th>Date &amp; Time</th><th>Disease</th><th>Treatment</th></tr></thead>
+          <tbody id="leaf-tbody">
+            {% if leaf_history %}
+              {% for r in leaf_history %}
+              <tr>
+                <td style="font-size:.8rem;color:var(--muted)">{{ r.timestamp }}</td>
+                <td><span class="pill pill-p" style="font-size:.73rem">{{ r.disease }}</span></td>
+                <td style="font-size:.83rem">{{ r.fertilizer }}</td>
+              </tr>{% endfor %}
+            {% else %}
+            <tr><td colspan="3"><div class="empty-state"><div class="ei">🍃</div><p>No disease checks yet.</p></div></td></tr>
+            {% endif %}
+          </tbody>
+        </table></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ CROP RECOMMENDATION ═══ -->
+    <div class="section" id="s-crop">
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-icon" style="background:#e8f4fd">🌾</div>Crop Recommendation Engine</div></div>
+        <div class="card-body">
+          <p style="color:var(--muted);font-size:.9rem;margin-bottom:24px">Enter your field parameters to get an optimal crop recommendation.</p>
+          <form id="crop-form" onsubmit="submitCropForm(event)">
+            <div class="form-grid-2">
+              <div class="fl"><label>Temperature (°C)</label><input type="text" id="c-t" name="temperature" placeholder="e.g. 28" inputmode="decimal" autocomplete="off"></div>
+              <div class="fl"><label>Humidity (%)</label><input type="text" id="c-h" name="humidity" placeholder="e.g. 72" inputmode="decimal" autocomplete="off"></div>
+              <div class="fl"><label>Soil pH</label><input type="text" id="c-p" name="ph" placeholder="e.g. 6.5" inputmode="decimal" autocomplete="off"></div>
+              <div class="fl"><label>Rainfall (mm)</label><input type="text" id="c-r" name="rainfall" placeholder="e.g. 150" inputmode="decimal" autocomplete="off"></div>
+            </div>
+            <div class="form-grid-3" style="margin-top:18px">
+              <div class="fl"><label>Nitrogen (N)</label><input type="text" id="c-n" name="nitrogen" placeholder="e.g. 90 or 0.7" inputmode="decimal" autocomplete="off"></div>
+              <div class="fl"><label>Phosphorus (P)</label><input type="text" id="c-pp" name="phosphorus" placeholder="e.g. 42 or 0.4" inputmode="decimal" autocomplete="off"></div>
+              <div class="fl"><label>Potassium (K)</label><input type="text" id="c-k" name="potassium" placeholder="e.g. 43 or 0.6" inputmode="decimal" autocomplete="off"></div>
+            </div>
+            <div class="form-help">
+              Use the same values as your `cpdata.csv`. This form now accepts both dataset-style values like `0.7, 0.4, 0.6` and farmer-style entries like `90, 42, 43` for N/P/K.
+            </div>
+            <div style="margin-top:22px;display:flex;gap:10px;flex-wrap:wrap">
+              <button class="btn btn-primary" id="crop-btn" type="submit">🌾 Get Recommendation</button>
+              <button class="btn btn-outline" type="button" onclick="fillCropSample()">Load Sample Data</button>
+              <button class="btn btn-outline" type="button" onclick="clearCropForm()">Clear</button>
+            </div>
+          </form>
+          <div class="result-box" id="crop-result">
+            <div class="result-label">Best Crop for Your Field</div>
+            <div class="result-value" id="crop-name">—</div>
+            <div class="result-label" style="margin-top:14px">Agronomic Tip</div>
+            <div class="result-sub" id="crop-tip">—</div>
+            <div class="crop-top-list" id="crop-top-list"></div>
+            <div class="result-actions">
+              <button class="result-chat-btn" type="button" onclick="askFromResult('crop')">Ask chatbot about this crop</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-icon">📋</div>Recommendation History</div></div>
+        <div class="card-body" style="padding:0"><div class="table-wrap"><table>
+          <thead><tr><th>Date</th><th>Temp</th><th>Humidity</th><th>pH</th><th>Rainfall</th><th>N/P/K</th><th>Crop</th></tr></thead>
+          <tbody>
+            {% if crop_history %}
+              {% for r in crop_history %}
+              <tr>
+                <td style="font-size:.78rem;color:var(--muted)">{{ r.timestamp }}</td>
+                <td>{{ r.temperature }}°C</td><td>{{ r.humidity }}%</td>
+                <td>{{ r.ph }}</td><td>{{ r.rainfall }}mm</td>
+                <td style="font-size:.8rem">{{ r.nitrogen }}/{{ r.phosphorus }}/{{ r.potassium }}</td>
+                <td><span class="pill pill-b">{{ r.crop }}</span></td>
+              </tr>{% endfor %}
+            {% else %}
+            <tr><td colspan="7"><div class="empty-state"><div class="ei">🌾</div><p>No recommendations yet.</p></div></td></tr>
+            {% endif %}
+          </tbody>
+        </table></div></div>
+      </div>
+    </div>
+
+    <!-- ═══ WEATHER ADVISOR ═══ -->
+    <div class="section" id="s-weather">
+      <div class="card">
+        <div class="card-head"><div class="card-title"><div class="card-icon" style="background:#e8f4fd">☁️</div>Weather-Based Crop Advisor</div></div>
+        <div class="card-body">
+          <p style="color:var(--muted);font-size:.9rem;margin-bottom:22px">Select your current climate condition to get season-appropriate crop suggestions.</p>
+          <div class="chips">
+            <div class="chip" onclick="selClimate(this,'Hot & Dry')">☀️ Hot &amp; Dry</div>
+            <div class="chip" onclick="selClimate(this,'Hot & Humid')">🌴 Hot &amp; Humid</div>
+            <div class="chip" onclick="selClimate(this,'Cold & Dry')">❄️ Cold &amp; Dry</div>
+            <div class="chip" onclick="selClimate(this,'Cold & Humid')">🌨️ Cold &amp; Humid</div>
+            <div class="chip" onclick="selClimate(this,'Moderate')">🌤️ Moderate</div>
+            <div class="chip" onclick="selClimate(this,'Rainy Season')">🌧️ Rainy Season</div>
+          </div>
+          <button class="btn btn-primary" onclick="getWeather()">🌿 Get Crop Suggestions</button>
+          <div class="result-box" id="weather-result" style="margin-top:18px">
+            <div class="result-label">Climate Condition</div>
+            <div class="result-value" id="weather-climate">—</div>
+            <div class="result-label" style="margin-top:14px">Recommended Crops</div>
+            <div class="crop-grid" id="weather-crops" style="margin-top:8px"></div>
+            <div class="result-actions">
+              <button class="result-chat-btn" type="button" onclick="askFromResult('weather')">Ask chatbot about this climate</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ HISTORY ═══ -->
+    <div class="section" id="s-history">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title"><div class="card-icon">🕐</div>Full Prediction History</div>
+          <a href="/clear_history" class="btn btn-danger btn-sm" onclick="return confirm('Clear ALL history for your account?')">🗑️ Clear All</a>
+        </div>
+        <div class="card-body" style="padding:0"><div class="table-wrap"><table>
+          <thead><tr><th>Date &amp; Time</th><th>Type</th><th>Input</th><th>Result</th></tr></thead>
+          <tbody>
+            {% if all_history %}
+              {% for r in all_history %}
+              <tr>
+                <td style="font-size:.79rem;color:var(--muted)">{{ r.timestamp }}</td>
+                <td>
+                  {% if r.type == 'Soil Analysis' %}<span class="pill pill-g">{{ r.type }}</span>
+                  {% elif r.type == 'Leaf Disease' %}<span class="pill pill-p">{{ r.type }}</span>
+                  {% elif r.type == 'Crop Recommendation' %}<span class="pill pill-b">{{ r.type }}</span>
+                  {% else %}<span class="pill pill-o">{{ r.type }}</span>{% endif %}
+                </td>
+                <td style="font-size:.82rem;max-width:220px;word-break:break-word">{{ r.input }}</td>
+                <td style="font-weight:600;font-size:.87rem">{{ r.result }}</td>
+              </tr>{% endfor %}
+            {% else %}
+            <tr><td colspan="4"><div class="empty-state"><div class="ei">📋</div><p>No history yet. Make your first prediction!</p></div></td></tr>
+            {% endif %}
+          </tbody>
+        </table></div></div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</div><!-- /main -->
+
+<div id="toast"></div>
+
+<script>
+// ── SOIL DATA (passed from Flask) ──────────────────────────
+var soilData = {{ soil_data | tojson }};
+
+// ── NAVIGATION ─────────────────────────────────────────────
+var pageTitles = {
+  overview:'Dashboard', soil:'Soil Analysis (AI)',
+  leaf:'Leaf Disease Detection', crop:'Crop Recommendation',
+  weather:'Weather Advisor', history:'Prediction History'
+};
+function show(id){
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('s-'+id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if(n.getAttribute('onclick') && n.getAttribute('onclick').includes("'"+id+"'"))
+      n.classList.add('active');
+  });
+  document.getElementById('page-title').textContent = pageTitles[id] || id;
+}
+
+// ── TOAST ───────────────────────────────────────────────────
+function toast(msg, dur){
+  dur = dur || 3000;
+  var t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+// ── IMAGE PREVIEW ───────────────────────────────────────────
+function previewImg(type){
+  var f = document.getElementById(type+'-file').files[0]; if(!f) return;
+  var r = new FileReader();
+  r.onload = e => {
+    document.getElementById(type+'-prev-img').src = e.target.result;
+    document.getElementById(type+'-preview').style.display = 'block';
+  };
+  r.readAsDataURL(f);
+}
+
+// ── SOIL AI ANALYSIS ────────────────────────────────────────
+var currentSoilType = '';
+var currentSoilResult = null;
+var currentLeafResult = null;
+var currentCropResult = null;
+var currentWeatherResult = null;
+
+function analyseSoil(){
+  var f = document.getElementById('soil-file').files[0];
+  if(!f){ toast('⚠️ Please select a soil image first.'); return; }
+  var btn = document.getElementById('soil-btn');
+  btn.disabled = true; btn.textContent = '⏳ Uploading…';
+  document.getElementById('soil-ai-panel').classList.remove('show');
+  document.getElementById('soil-loading').classList.add('show');
+
+  var fd = new FormData(); fd.append('image', f);
+  fetch('/api/predict/soil', {method:'POST', body:fd})
+    .then(r => r.json())
+    .then(d => {
+      if(d.error){ throw new Error(d.error); }
+      return fetch('/api/soil/analyze', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          row_id: d.row_id,
+          image_b64: d.image_b64,
+          filename: f.name
+        })
+      });
+    })
+    .then(r => r.json())
+    .then(d => {
+      if(d.error){ throw new Error(d.error); }
+      var ai = d.analysis || {};
+      currentSoilType = ai.soil_type || '';
+      var crops = Array.isArray(ai.recommended_crops) ? ai.recommended_crops.join(', ') : 'Various crops';
+      renderSoilResult(ai, crops);
+      addSoilHistoryRow(ai.soil_type, crops);
+      updateChatContext();
+    })
+    .catch(() => { toast('❌ Soil prediction failed. Please try again.'); })
+    .finally(() => { btn.disabled=false; btn.textContent='🔍 Analyse Soil with AI'; });
+}
+
+async function callClaudeForSoil(rowId, imgB64, mime, fname){
+  try {
+    var prompt = `You are an expert soil scientist and agronomist. Analyse this soil image carefully.
+
+Respond ONLY with a valid JSON object (no markdown, no extra text) in exactly this format:
+{
+  "soil_type": "one of: Alluvial Soil, Black Soil, Clay Soil, Red Soil, Sandy Soil, Loamy Soil",
+  "confidence": "high/medium/low",
+  "description": "2-3 sentence description of what you observe",
+  "ph_range": "e.g. 6.5–7.5",
+  "texture": "describe texture",
+  "drainage": "Good/Poor/Moderate",
+  "organic_matter": "Low/Moderate/High",
+  "recommended_crops": ["crop1","crop2","crop3","crop4","crop5"],
+  "fertilizer_advice": "specific fertiliser recommendation",
+  "water_requirement": "brief water management note",
+  "history": "2-3 sentences about the geological/agricultural history of this soil type",
+  "care_tips": "practical care and improvement tips for farmers"
+}`;
+
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{
+          role: 'user',
+          content: [
+            {type:'image', source:{type:'base64', media_type:mime, data:imgB64}},
+            {type:'text', text:prompt}
+          ]
+        }]
+      })
+    });
+
+    var data = await resp.json();
+    if(!resp.ok || data.error){
+      throw new Error(data.error?.message || 'API error');
+    }
+    var raw = data.content.map(b => b.text||'').join('');
+    raw = raw.replace(/```json\s*/gi,'').replace(/```\s*/g,'').trim();
+    var ai;
+    try { ai = JSON.parse(raw); }
+    catch(e) {
+      var m = raw.match(/\{[\s\S]*\}/);
+      ai = m ? JSON.parse(m[0]) : null;
+    }
+
+    if(!ai){ toast('⚠️ AI returned unexpected format. Using soil database.'); ai = buildFallback(fname); }
+
+    currentSoilType = ai.soil_type || '';
+    var crops = Array.isArray(ai.recommended_crops) ? ai.recommended_crops.join(', ') : 'Various crops';
+
+    // Save to DB
+    fetch('/api/soil/update', {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({row_id:rowId, soil_type:ai.soil_type, crops:crops})
+    });
+
+    renderSoilResult(ai, crops);
+    addSoilHistoryRow(ai.soil_type, crops);
+    // Update chatbot context
+    updateChatContext();
+  } catch(e) {
+    console.error('Soil AI error:', e);
+    var fallback = buildFallback(fname);
+    currentSoilType = fallback.soil_type;
+    renderSoilResult(fallback, fallback.recommended_crops.join(', '));
+    updateChatContext();
+  } finally {
+    document.getElementById('soil-loading').classList.remove('show');
+  }
+}
+
+function buildFallback(fname){
+  var fn = (fname||'').toLowerCase();
+  var match = null;
+  if(fn.includes('black') || fn.includes('regur')) match = 'Black Soil';
+  else if(fn.includes('red')) match = 'Red Soil';
+  else if(fn.includes('clay')) match = 'Clay Soil';
+  else if(fn.includes('sandy') || fn.includes('sand')) match = 'Sandy Soil';
+  else if(fn.includes('loam')) match = 'Loamy Soil';
+  else if(fn.includes('alluvial')) match = 'Alluvial Soil';
+  var types = Object.keys(soilData);
+  var key = match || types[Math.floor(Math.random() * types.length)];
+  var sd = soilData[key];
+  return {
+    soil_type: key,
+    confidence: 'medium',
+    description: sd.description,
+    ph_range: sd.ph_range,
+    texture: sd.texture,
+    drainage: sd.drainage,
+    organic_matter: sd.organic,
+    recommended_crops: sd.crops.split(', '),
+    fertilizer_advice: sd.fertilizer,
+    water_requirement: sd.water_req,
+    history: sd.history,
+    care_tips: 'Test soil pH before planting. Add organic compost annually. Rotate crops each season to preserve nutrient balance.'
+  };
+}
+
+function renderSoilResult(ai, cropsStr){
+  var sd = soilData[ai.soil_type] || {};
+  currentSoilResult = {
+    soil_type: ai.soil_type || '',
+    confidence: ai.confidence || '',
+    description: ai.description || sd.description || '',
+    ph_range: ai.ph_range || sd.ph_range || '',
+    texture: ai.texture || sd.texture || '',
+    drainage: ai.drainage || sd.drainage || '',
+    organic_matter: ai.organic_matter || sd.organic || '',
+    recommended_crops: ai.recommended_crops || (cropsStr ? cropsStr.split(', ') : []),
+    fertilizer_advice: ai.fertilizer_advice || sd.fertilizer || '',
+    water_requirement: ai.water_requirement || sd.water_req || '',
+    history: ai.history || sd.history || '',
+    care_tips: ai.care_tips || ''
+  };
+  var color = sd.color || '#7a6040';
+  document.getElementById('soil-ai-dot').style.background = color;
+  document.getElementById('soil-ai-name').textContent = ai.soil_type;
+  document.getElementById('soil-ai-tagline').textContent = 'Confidence: ' + (ai.confidence || 'medium') + ' · ' + (ai.texture || sd.texture || '');
+  document.getElementById('soil-ai-desc').textContent = ai.description || sd.description || '';
+  var props = [
+    {key:'pH Range', val: ai.ph_range || sd.ph_range || '—'},
+    {key:'Drainage', val: ai.drainage || sd.drainage || '—'},
+    {key:'Organic Matter', val: ai.organic_matter || sd.organic || '—'},
+  ];
+  document.getElementById('soil-ai-props').innerHTML = props.map(p =>
+    `<div class="soil-prop"><div class="soil-prop-val">${p.val}</div><div class="soil-prop-key">${p.key}</div></div>`
+  ).join('');
+  var crops = ai.recommended_crops || cropsStr.split(', ');
+  document.getElementById('soil-ai-crops').innerHTML = crops.slice(0,6).map(c =>
+    `<div class="crop-tag">🌿 ${c}</div>`
+  ).join('');
+  document.getElementById('soil-ai-history').innerHTML =
+    `<strong>Geological origin:</strong> ${ai.history || sd.history || '—'}`;
+  document.getElementById('soil-ai-care').innerHTML =
+    `<strong>Fertilisation:</strong> ${ai.fertilizer_advice || sd.fertilizer || '—'}<br><br>` +
+    `<strong>Water management:</strong> ${ai.water_requirement || sd.water_req || '—'}<br><br>` +
+    (ai.care_tips ? `<strong>Care tips:</strong> ${ai.care_tips}` : '');
+  document.getElementById('soil-ai-panel').classList.add('show');
+  toast('✅ Soil analysis complete!');
+}
+
+function addSoilHistoryRow(soilType, crops){
+  var tbody = document.getElementById('soil-tbody');
+  var now = new Date().toLocaleString('en-IN');
+  var row = `<tr>
+    <td style="font-size:.8rem;color:var(--muted)">${now}</td>
+    <td><span class="pill pill-g">${soilType}</span></td>
+    <td style="font-size:.83rem">${crops}</td>
+  </tr>`;
+  if(tbody.querySelector('.empty-state')){
+    tbody.innerHTML = row;
+  } else {
+    tbody.insertAdjacentHTML('afterbegin', row);
+  }
+}
+
+// ── LEAF DISEASE (AI-powered) ───────────────────────────────
+function detectLeaf(){
+  var f = document.getElementById('leaf-file').files[0];
+  if(!f){ toast('⚠️ Please select a leaf image first.'); return; }
+  var btn = document.getElementById('leaf-btn');
+  btn.disabled=true; btn.textContent='⏳ Uploading…';
+  document.getElementById('leaf-loading').classList.add('show');
+  document.getElementById('leaf-result').classList.remove('show');
+
+  var fd = new FormData(); fd.append('image', f);
+  fetch('/api/predict/leaf', {method:'POST', body:fd})
+    .then(r => r.json())
+    .then(d => {
+      if(d.error){ toast('❌ '+d.error); return; }
+      return fetch('/api/leaf/analyze', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          row_id: d.row_id,
+          image_b64: d.image_b64,
+          mime: d.mime,
+          filename: f.name
+        })
+      });
+    })
+    .then(r => r ? r.json() : null)
+    .then(d => {
+      if(!d){ return; }
+      if(d.error){ toast('❌ '+d.error); return; }
+      renderLeafAnalysis(d.analysis || {});
+    })
+    .catch(() => {
+      document.getElementById('leaf-loading').classList.remove('show');
+      toast('❌ Upload failed.');
+    })
+    .finally(() => { btn.disabled=false; btn.textContent='🔬 Detect Disease with AI'; });
+}
+
+function renderLeafAnalysis(ai){
+  currentLeafResult = {
+    disease: ai.disease || 'Unknown',
+    confidence: ai.confidence || 0,
+    fertilizer: ai.fertilizer || '',
+    severity: ai.severity || '',
+    notes: ai.notes || ''
+  };
+  document.getElementById('leaf-disease').textContent = currentLeafResult.disease;
+  document.getElementById('leaf-fert').textContent = currentLeafResult.fertilizer + (currentLeafResult.notes ? ' — ' + currentLeafResult.notes : '');
+  document.getElementById('leaf-conf').textContent = 'Confidence: ' + currentLeafResult.confidence + '%';
+  var rb = document.getElementById('leaf-result');
+  rb.classList.remove('err-box'); rb.classList.add('show');
+
+  var tbody = document.getElementById('leaf-tbody');
+  var now = new Date().toLocaleString('en-IN');
+  var row = `<tr>
+    <td style="font-size:.8rem;color:var(--muted)">${now}</td>
+    <td><span class="pill pill-p" style="font-size:.73rem">${currentLeafResult.disease}</span></td>
+    <td style="font-size:.83rem">${currentLeafResult.fertilizer}</td>
+  </tr>`;
+  if(tbody.querySelector('.empty-state')){ tbody.innerHTML = row; }
+  else { tbody.insertAdjacentHTML('afterbegin', row); }
+
+  document.getElementById('leaf-loading').classList.remove('show');
+  toast('✅ Disease detection complete!');
+}
+
+// ── CROP RECOMMENDATION ─────────────────────────────────────
+function collectCropValues(){
+  function normalizeFieldValue(value){
+    return (value || '').replace(/,/g, '.').trim();
+  }
+  return {
+    temperature: normalizeFieldValue(document.getElementById('c-t').value),
+    humidity:    normalizeFieldValue(document.getElementById('c-h').value),
+    ph:          normalizeFieldValue(document.getElementById('c-p').value),
+    rainfall:    normalizeFieldValue(document.getElementById('c-r').value),
+    nitrogen:    normalizeFieldValue(document.getElementById('c-n').value),
+    phosphorus:  normalizeFieldValue(document.getElementById('c-pp').value),
+    potassium:   normalizeFieldValue(document.getElementById('c-k').value),
+  };
+}
+
+function fillCropSample(){
+  document.getElementById('c-t').value = '20.9';
+  document.getElementById('c-h').value = '82.0';
+  document.getElementById('c-p').value = '6.5';
+  document.getElementById('c-r').value = '202.9';
+  document.getElementById('c-n').value = '0.7';
+  document.getElementById('c-pp').value = '0.1';
+  document.getElementById('c-k').value = '0.8';
+  toast('Sample cpdata values loaded.');
+}
+
+function clearCropForm(){
+  ['c-t','c-h','c-p','c-r','c-n','c-pp','c-k'].forEach(function(id){
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('crop-result').classList.remove('show');
+}
+
+function submitCropForm(event){
+  if(event){ event.preventDefault(); }
+  getCrop();
+}
+
+function renderCropRecommendations(items){
+  var host = document.getElementById('crop-top-list');
+  host.innerHTML = '';
+  if(!items || !items.length){ return; }
+  host.innerHTML = items.map(function(item, index){
+    return `<div class="crop-top-item"><strong>${index + 1}. ${item.crop}</strong><span>${item.confidence}%</span></div>`;
+  }).join('');
+}
+
+function getCrop(){
+  var vals = collectCropValues();
+  if(Object.values(vals).some(v => !v)){ toast('⚠️ Please fill in all field parameters.'); return; }
+  var badField = Object.entries(vals).find(function(entry){
+    return Number.isNaN(Number(entry[1]));
+  });
+  if(badField){
+    toast('❌ Please enter only numeric values in the crop form.');
+    return;
+  }
+  var btn = document.getElementById('crop-btn');
+  btn.disabled=true; btn.textContent='🔄 Calculating…';
+  fetch('/api/predict/crop', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(vals)})
+    .then(r => r.json())
+    .then(d => {
+      if(d.error){ toast('❌ '+d.error); return; }
+      currentCropResult = {
+        crop: d.crop,
+        tip: d.tip,
+        temperature: vals.temperature,
+        humidity: vals.humidity,
+        ph: vals.ph,
+        rainfall: vals.rainfall,
+        nitrogen: vals.nitrogen,
+        phosphorus: vals.phosphorus,
+        potassium: vals.potassium,
+        top_recommendations: d.top_recommendations || []
+      };
+      document.getElementById('crop-name').textContent = d.crop;
+      document.getElementById('crop-tip').textContent  = d.tip;
+      renderCropRecommendations(d.top_recommendations || []);
+      document.getElementById('crop-result').classList.add('show');
+      toast('✅ Crop recommendation ready!');
+    })
+    .catch(function(err){
+      console.error('Crop recommendation error:', err);
+      toast('❌ Crop recommendation failed. Please try again.');
+    })
+    .finally(() => { btn.disabled=false; btn.textContent='🌾 Get Recommendation'; });
+}
+
+// ── WEATHER ADVISOR ─────────────────────────────────────────
+var selectedClimate = null;
+function selClimate(el, c){
+  document.querySelectorAll('.chip').forEach(ch => ch.classList.remove('selected'));
+  el.classList.add('selected'); selectedClimate = c;
+}
+function getWeather(){
+  if(!selectedClimate){ toast('⚠️ Please select a climate condition first.'); return; }
+  fetch('/api/weather',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({climate:selectedClimate})})
+    .then(r => r.json())
+    .then(d => {
+      currentWeatherResult = {
+        climate: d.climate,
+        crops: d.crops || []
+      };
+      document.getElementById('weather-climate').textContent = d.climate;
+      document.getElementById('weather-crops').innerHTML = d.crops.map(c =>
+        `<div class="crop-cell">🌿 ${c}</div>`
+      ).join('');
+      document.getElementById('weather-result').classList.add('show');
+    });
+}
+
+// ══════════════════════════════════════════════
+// SOIL AI CHATBOT — English + Telugu
+// ══════════════════════════════════════════════
+var chatLang = 'english';
+var chatHistory = [];
+
+var quickEN = [
+  'What crops suit this soil?',
+  'How do I improve soil pH?',
+  'Best fertilizer for sandy soil?',
+  'When should I irrigate?',
+  'How to prevent soil erosion?'
+];
+var quickTE = [
+  'ఈ నేలకు ఏ పంటలు అనుకూలం?',
+  'నేల pH ఎలా సరిచేయాలి?',
+  'ఇసుక నేలకు ఏ ఎరువు మేలు?',
+  'నీరు ఎప్పుడు పెట్టాలి?',
+  'నేల కోత ఎలా నివారించాలి?'
+];
+
+function setLang(lang){
+  chatLang = lang;
+  document.getElementById('btn-en').classList.toggle('active', lang==='english');
+  document.getElementById('btn-te').classList.toggle('active', lang==='telugu');
+  var sub = lang==='telugu'
+    ? 'నేల, పంటలు మరియు వ్యవసాయం గురించి అడగండి'
+    : 'Ask me anything about soil, crops & farming';
+  document.getElementById('chat-subtitle').textContent = sub;
+  renderQuickChips();
+  // Reset with welcome in new lang
+  chatHistory = [];
+  var welcome = lang==='telugu'
+    ? '🌾 నమస్కారం! నేను AgriSense సహాయకుడిని. నేల, పంటలు, ఎరువులు గురించి తెలుగులో అడగండి.'
+    : '🌾 Hello! I\'m your AgriSense assistant. Ask me anything about soil health, crops, fertilizers, and farming practices.';
+  renderMessages([{role:'bot', text:welcome}]);
+}
+
+function renderQuickChips(){
+  var chips = chatLang==='telugu' ? quickTE : quickEN;
+  document.getElementById('chat-quick-chips').innerHTML = chips.map(c =>
+    `<span class="quick-chip" onclick="sendQuick(this.textContent)">${c}</span>`
+  ).join('');
+}
+
+function renderMessages(msgs){
+  var box = document.getElementById('chat-messages');
+  box.innerHTML = '';
+  msgs.forEach(m => {
+    var div = document.createElement('div');
+    div.className = 'chat-msg ' + m.role;
+    div.textContent = m.text;
+    box.appendChild(div);
+  });
+  box.scrollTop = box.scrollHeight;
+}
+
+function appendMessage(role, text){
+  var box = document.getElementById('chat-messages');
+  var div = document.createElement('div');
+  div.className = 'chat-msg ' + role;
+  div.textContent = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+function sendQuick(text){
+  document.getElementById('chat-input').value = text;
+  sendChat();
+}
+
+function updateChatContext(){
+  // Called after soil analysis — just updates context for next messages
+}
+
+async function sendChat(){
+  var input = document.getElementById('chat-input');
+  var userMsg = input.value.trim();
+  if(!userMsg) return;
+  input.value = '';
+
+  appendMessage('user', userMsg);
+  chatHistory.push({role:'user', content:userMsg});
+
+  // Show typing indicator
+  var typingDiv = appendMessage('bot', '…');
+  typingDiv.classList.add('typing');
+
+  try {
+    // Build system prompt for language + soil context
+    var systemPrompt;
+    if(chatLang === 'telugu'){
+      systemPrompt = 'మీరు AgriSense అనే స్మార్ట్ వ్యవసాయ సహాయకుడు. మీరు ఎల్లప్పుడూ తెలుగులోనే సమాధానం ఇవ్వాలి. '
+        + 'నేల రకాలు, పంట సిఫార్సులు, ఎరువులు, నీటిపారుదల గురించి వివరంగా చెప్పండి. '
+        + 'ఆంధ్రప్రదేశ్ మరియు తెలంగాణ రైతులకు ఉపయోగపడే సలహాలు ఇవ్వండి. '
+        + (currentSoilType ? 'విశ్లేషించిన నేల రకం: ' + currentSoilType + '.' : '')
+        + ' సంక్షిప్తంగా మరియు స్పష్టంగా సమాధానం ఇవ్వండి.';
+    } else {
+      systemPrompt = 'You are AgriSense, an expert agricultural assistant. Provide concise, practical farming advice. '
+        + 'Specialise in soil science, crop selection, fertilizers, irrigation, and pest management. '
+        + (currentSoilType ? 'Currently analysed soil type: ' + currentSoilType + '.' : '')
+        + ' Be farmer-friendly and use simple language. Keep answers under 150 words.';
+    }
+
+    var apiMessages = chatHistory.map(m => ({
+      role: m.role === 'bot' ? 'assistant' : 'user',
+      content: m.content
+    }));
+
+    var resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 400,
+        system: systemPrompt,
+        messages: apiMessages
+      })
+    });
+
+    var data = await resp.json();
+    if(!resp.ok || data.error) throw new Error(data.error?.message || 'API error');
+
+    var botText = data.content.map(b => b.text||'').join('').trim();
+    typingDiv.textContent = botText;
+    typingDiv.classList.remove('typing');
+    chatHistory.push({role:'bot', content:botText});
+
+    // Keep history manageable (last 10 exchanges)
+    if(chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+
+  } catch(e) {
+    console.error('Chat error:', e);
+    var fallback = chatLang === 'telugu'
+      ? '⚠️ క్షమించండి, ఇప్పుడు కనెక్ట్ కాలేదు. మళ్ళీ ప్రయత్నించండి.'
+      : '⚠️ Sorry, I could not connect. Please check your connection and try again.';
+    typingDiv.textContent = fallback;
+    typingDiv.classList.remove('typing');
+  }
+}
+
+// ── INIT ────────────────────────────────────────────────────
+function getChatContext(){
+  return {
+    soil: currentSoilResult,
+    leaf: currentLeafResult,
+    crop: currentCropResult,
+    weather: currentWeatherResult
+  };
+}
+
+function updateChatContext(){
+  renderQuickChips();
+}
+
+function askFromResult(type){
+  var prompts = {
+    soil: chatLang === 'telugu'
+      ? 'ఈ నేల ఫలితాన్ని బట్టి ఏ సాగు పద్ధతి మంచిది?'
+      : 'Based on this soil result, what farming plan do you recommend?',
+    leaf: chatLang === 'telugu'
+      ? 'ఈ ఆకు వ్యాధికి రైతు వెంటనే ఏమి చేయాలి?'
+      : 'What should the farmer do next for this leaf disease?',
+    crop: chatLang === 'telugu'
+      ? 'ఈ పంటకు విత్తనం నుంచి కోత వరకు ముఖ్యమైన చిట్కాలు చెప్పండి.'
+      : 'Give me the key tips for growing this recommended crop successfully.',
+    weather: chatLang === 'telugu'
+      ? 'ఈ వాతావరణానికి సరిపడే ఉత్తమ సాగు సూచనలు ఏమిటి?'
+      : 'What is the best farming strategy for this climate recommendation?'
+  };
+  show('soil');
+  document.getElementById('chat-input').value = prompts[type] || '';
+  sendChat();
+}
+
+async function sendChat(prefilledMessage){
+  var input = document.getElementById('chat-input');
+  var userMsg = (prefilledMessage || input.value).trim();
+  if(!userMsg) return;
+  input.value = '';
+
+  appendMessage('user', userMsg);
+  chatHistory.push({role:'user', content:userMsg});
+
+  var typingDiv = appendMessage('bot', '…');
+  typingDiv.classList.add('typing');
+
+  try {
+    var resp = await fetch('/api/chatbot', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        language: chatLang,
+        message: userMsg,
+        history: chatHistory,
+        context: getChatContext()
+      })
+    });
+
+    var data = await resp.json();
+    if(!resp.ok || data.error) throw new Error(data.error || 'API error');
+
+    var botText = (data.reply || '').trim();
+    typingDiv.textContent = botText || (chatLang === 'telugu' ? 'సమాధానం రాలేదు.' : 'No response received.');
+    typingDiv.classList.remove('typing');
+    chatHistory.push({role:'bot', content:typingDiv.textContent});
+
+    if(chatHistory.length > 20) chatHistory = chatHistory.slice(-20);
+  } catch(e) {
+    console.error('Chat error:', e);
+    typingDiv.textContent = chatLang === 'telugu'
+      ? 'క్షమించండి, ఇప్పుడు సమాధానం ఇవ్వలేకపోయాను. మళ్లీ ప్రయత్నించండి.'
+      : 'Sorry, I could not answer just now. Please try again.';
+    typingDiv.classList.remove('typing');
+  }
+}
+
+function detectLeaf(){
+  var f = document.getElementById('leaf-file').files[0];
+  if(!f){ toast('Please select a leaf image first.'); return; }
+  var btn = document.getElementById('leaf-btn');
+  btn.disabled = true;
+  btn.textContent = 'Analysing...';
+  document.getElementById('leaf-loading').classList.add('show');
+  document.getElementById('leaf-result').classList.remove('show');
+
+  var fd = new FormData();
+  fd.append('image', f);
+  fetch('/api/predict/leaf', {method:'POST', body:fd})
+    .then(r => r.json())
+    .then(d => {
+      if(d.error){ throw new Error(d.error); }
+      return fetch('/api/leaf/analyze', {
+        method:'POST',
+        headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({
+          row_id: d.row_id,
+          image_b64: d.image_b64,
+          mime: d.mime,
+          filename: f.name
+        })
+      });
+    })
+    .then(r => r.json())
+    .then(d => {
+      if(d.error){ throw new Error(d.error); }
+      var ai = d.analysis || {};
+      currentLeafResult = {
+        disease: ai.disease || '',
+        confidence: ai.confidence || 85,
+        fertilizer: ai.fertilizer || '',
+        severity: ai.severity || '',
+        notes: ai.notes || ''
+      };
+
+      document.getElementById('leaf-disease').textContent = ai.disease || 'Unknown';
+      document.getElementById('leaf-fert').textContent = (ai.fertilizer || 'No treatment data') + (ai.notes ? ' - ' + ai.notes : '');
+      document.getElementById('leaf-conf').textContent = 'Confidence: ' + (ai.confidence || 85) + '%';
+      document.getElementById('leaf-result').classList.remove('err-box');
+      document.getElementById('leaf-result').classList.add('show');
+
+      var tbody = document.getElementById('leaf-tbody');
+      var now = new Date().toLocaleString('en-IN');
+      var row = `<tr>
+        <td style="font-size:.8rem;color:var(--muted)">${now}</td>
+        <td><span class="pill pill-p" style="font-size:.73rem">${ai.disease || 'Unknown'}</span></td>
+        <td style="font-size:.83rem">${ai.fertilizer || ''}</td>
+      </tr>`;
+      if(tbody.querySelector('.empty-state')) tbody.innerHTML = row;
+      else tbody.insertAdjacentHTML('afterbegin', row);
+
+      toast(ai.source === 'fallback' ? 'Leaf result ready using backup diagnosis.' : 'Disease detection complete!');
+    })
+    .catch(e => {
+      console.error('Leaf analysis error:', e);
+      toast('Leaf analysis failed: ' + (e && e.message ? e.message : 'Please try again.'));
+    })
+    .finally(() => {
+      btn.disabled = false;
+      btn.textContent = 'Detect Disease with AI';
+      document.getElementById('leaf-loading').classList.remove('show');
+    });
+}
+
+(function init(){
+  setLang('english');
+})();
+</script>
+</body>
+</html>

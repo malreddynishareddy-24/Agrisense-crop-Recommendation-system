@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgriSense - {% if mode=='login' %}Sign In{% elif mode=='register' %}Create Account{% else %}Reset Password{% endif %}</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --forest:#0d2818;--pine:#1a4731;--sage:#2d7a4f;--mint:#52b788;--foam:#d8f3dc;
+  --cream:#f5f0e8;--gold:#c9a84c;--text:#1a2e1c;--muted:#5a7060;--err:#c0392b;--ok:#27ae60;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:'Outfit',sans-serif;
+  display:grid;grid-template-columns:1fr 1fr;
+  background:var(--cream);overflow:hidden;height:100vh;
+}
+.hero{
+  background:var(--forest);
+  position:relative;display:flex;flex-direction:column;
+  justify-content:center;padding:64px 56px;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 55% at 15% 85%,rgba(82,183,136,.14) 0%,transparent 65%),
+    radial-gradient(ellipse 45% 65% at 85% 10%,rgba(201,168,76,.09) 0%,transparent 60%),
+    radial-gradient(ellipse 30% 40% at 50% 50%,rgba(45,122,79,.08) 0%,transparent 70%);
+}
+.hero-rings{position:absolute;top:-80px;right:-80px}
+.hero-rings svg{width:480px;height:480px;opacity:.06}
+.logo{display:flex;align-items:center;gap:14px;margin-bottom:52px;position:relative;z-index:1}
+.logo-icon{width:48px;height:48px;background:rgba(82,183,136,.15);border:1.5px solid rgba(82,183,136,.35);
+  border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:1.5rem}
+.logo-name{font-family:'Cormorant Garamond',serif;font-size:1.8rem;font-weight:700;color:var(--mint);letter-spacing:.5px}
+.hero h1{
+  font-family:'Cormorant Garamond',serif;
+  font-size:clamp(2.6rem,3.8vw,4rem);font-weight:700;
+  color:#fff;line-height:1.1;margin-bottom:20px;position:relative;z-index:1;
+}
+.hero h1 em{font-style:normal;color:var(--mint)}
+.hero-sub{font-size:1rem;color:rgba(255,255,255,.55);line-height:1.75;max-width:340px;
+  position:relative;z-index:1;margin-bottom:52px}
+.features{display:flex;flex-direction:column;gap:14px;position:relative;z-index:1}
+.feat{display:flex;align-items:center;gap:14px}
+.feat-dot{
+  width:28px;height:28px;border-radius:8px;flex-shrink:0;
+  background:rgba(82,183,136,.12);border:1px solid rgba(82,183,136,.25);
+  display:flex;align-items:center;justify-content:center;font-size:.85rem;
+}
+.feat-text{font-size:.88rem;color:rgba(255,255,255,.55);font-weight:400}
+.form-panel{
+  display:flex;flex-direction:column;justify-content:center;
+  align-items:center;padding:48px 64px;overflow-y:auto;background:var(--cream);
+}
+.form-card{width:100%;max-width:400px}
+.form-header{margin-bottom:36px}
+.form-header h2{
+  font-family:'Cormorant Garamond',serif;font-size:2.2rem;font-weight:700;
+  color:var(--text);margin-bottom:6px;
+}
+.form-header p{font-size:.92rem;color:var(--muted)}
+.form-header a{color:var(--sage);font-weight:600;text-decoration:none}
+.form-header a:hover{text-decoration:underline}
+.alert{padding:12px 16px;border-radius:10px;font-size:.88rem;margin-bottom:20px;font-weight:500}
+.alert.err{background:#fdf0ee;color:var(--err);border:1px solid #f5c6c2}
+.alert.ok{background:#eef8f1;color:var(--ok);border:1px solid #b8e4c5}
+.field{margin-bottom:18px}
+.field label{
+  display:block;font-size:.75rem;font-weight:600;
+  color:var(--text);text-transform:uppercase;letter-spacing:.9px;margin-bottom:8px;
+}
+.input-wrap{position:relative}
+.input-wrap svg{
+  position:absolute;left:14px;top:50%;transform:translateY(-50%);
+  width:17px;height:17px;color:var(--muted);pointer-events:none;flex-shrink:0;
+}
+.field input{
+  width:100%;padding:12px 16px 12px 42px;
+  border:1.5px solid #d0d9d4;border-radius:10px;
+  font-family:'Outfit',sans-serif;font-size:.93rem;color:var(--text);
+  background:#fff;outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.field input:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(82,183,136,.15)}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.str-bar{height:3px;border-radius:2px;background:#e0e6e2;margin-top:8px;overflow:hidden}
+.str-fill{height:100%;border-radius:2px;transition:width .3s,background .3s;width:0}
+.btn-submit{
+  width:100%;padding:13px 24px;
+  background:var(--forest);color:#fff;border:none;border-radius:10px;
+  font-family:'Outfit',sans-serif;font-size:.97rem;font-weight:600;
+  cursor:pointer;transition:background .2s;margin-top:6px;
+  letter-spacing:.3px;
+}
+.btn-submit:hover{background:var(--pine)}
+.divider{
+  display:flex;align-items:center;gap:12px;
+  margin:22px 0;color:var(--muted);font-size:.82rem;
+}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:#d0d9d4}
+.alt-link{text-align:center;font-size:.88rem;color:var(--muted)}
+.alt-link a{color:var(--sage);font-weight:600;text-decoration:none}
+.alt-link a:hover{text-decoration:underline}
+@media(max-width:768px){
+  body{grid-template-columns:1fr}
+  .hero{display:none}
+  .form-panel{padding:40px 28px}
+}
+</style>
+</head>
+<body>
+
+<aside class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-rings">
+    <svg viewBox="0 0 480 480" fill="none">
+      <circle cx="240" cy="240" r="200" stroke="white" stroke-width="1"/>
+      <circle cx="240" cy="240" r="150" stroke="white" stroke-width="1"/>
+      <circle cx="240" cy="240" r="100" stroke="white" stroke-width="1"/>
+      <circle cx="240" cy="240" r="50" stroke="white" stroke-width="1"/>
+    </svg>
+  </div>
+  <div class="logo">
+    <div class="logo-icon">A</div>
+    <span class="logo-name">AgriSense</span>
+  </div>
+  <h1>Smarter Farming<br>with <em>AI Insight</em></h1>
+  <p class="hero-sub">Upload soil images, detect leaf issues, get crop recommendations, and keep a secure account for your farming workflow.</p>
+  <div class="features">
+    <div class="feat"><div class="feat-dot">1</div><span class="feat-text">AI-assisted soil and crop guidance</span></div>
+    <div class="feat"><div class="feat-dot">2</div><span class="feat-text">Login alerts sent by email</span></div>
+    <div class="feat"><div class="feat-dot">3</div><span class="feat-text">Stronger password protection for accounts</span></div>
+    <div class="feat"><div class="feat-dot">4</div><span class="feat-text">Email-based temporary password recovery</span></div>
+  </div>
+</aside>
+
+<main class="form-panel">
+  <div class="form-card">
+    {% if mode == 'login' %}
+    <div class="form-header">
+      <h2>Welcome back</h2>
+      <p>New here? <a href="/register">Create an account &rarr;</a></p>
+    </div>
+    {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+    {% if success %}<div class="alert ok">{{ success }}</div>{% endif %}
+    <form method="POST" action="/login">
+      <div class="field">
+        <label>Username</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input name="username" placeholder="your_username" required autocomplete="username">
+        </div>
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" name="password" placeholder="********" required autocomplete="current-password">
+        </div>
+      </div>
+      <p class="alt-link" style="text-align:right;margin:-4px 0 12px"><a href="/forgot-password">Forgot password?</a></p>
+      <button class="btn-submit" type="submit">Sign In</button>
+    </form>
+    <div class="divider">or</div>
+    <p class="alt-link">No account? <a href="/register">Register now &rarr;</a></p>
+
+    {% elif mode == 'register' %}
+    <div class="form-header">
+      <h2>Create account</h2>
+      <p>Already have one? <a href="/login">Sign in &rarr;</a></p>
+    </div>
+    {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+    <form method="POST" action="/register">
+      <div class="field">
+        <label>Full Name</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input name="full_name" placeholder="Ravi Kumar" required>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Username</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <input name="username" placeholder="ravi_k" required autocomplete="username">
+          </div>
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <div class="input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+            <input type="email" name="email" placeholder="ravi@farm.com" required autocomplete="email">
+          </div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Password <span style="font-weight:400;font-size:.78rem;text-transform:none">(8+ chars, upper, lower, number, symbol)</span></label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <input type="password" name="password" id="rpw" placeholder="********" required minlength="8" oninput="updStr(this.value)">
+        </div>
+        <div class="str-bar"><div class="str-fill" id="sf"></div></div>
+        <p style="margin-top:8px;font-size:.82rem;color:var(--muted);line-height:1.5">Use at least 8 characters with an uppercase letter, lowercase letter, number, and special character.</p>
+      </div>
+      <button class="btn-submit" type="submit">Create Account</button>
+    </form>
+    <div class="divider">or</div>
+    <p class="alt-link">Have an account? <a href="/login">Sign in &rarr;</a></p>
+
+    {% else %}
+    <div class="form-header">
+      <h2>Reset password</h2>
+      <p>Remembered it? <a href="/login">Sign in &rarr;</a></p>
+    </div>
+    {% if error %}<div class="alert err">{{ error }}</div>{% endif %}
+    {% if success %}<div class="alert ok">{{ success }}</div>{% endif %}
+    <form method="POST" action="/forgot-password">
+      <div class="field">
+        <label>Username</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input name="username" placeholder="your_username" required autocomplete="username">
+        </div>
+      </div>
+      <div class="field">
+        <label>Registered Email</label>
+        <div class="input-wrap">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+          <input type="email" name="email" placeholder="ravi@farm.com" required autocomplete="email">
+        </div>
+      </div>
+      <button class="btn-submit" type="submit">Send Temporary Password</button>
+    </form>
+    <div class="divider">or</div>
+    <p class="alt-link">Need an account? <a href="/register">Create one &rarr;</a></p>
+    {% endif %}
+  </div>
+</main>
+
+<script>
+function updStr(pw){
+  var s = 0;
+  var f = document.getElementById('sf');
+  if(!f){ return; }
+  if(pw.length >= 8) s++;
+  if(pw.length >= 12) s++;
+  if(/[A-Z]/.test(pw)) s++;
+  if(/[a-z]/.test(pw)) s++;
+  if(/[0-9]/.test(pw)) s++;
+  if(/[^a-zA-Z0-9]/.test(pw)) s++;
+  f.style.width = (s / 6 * 100) + '%';
+  f.style.background = ['#e74c3c','#e67e22','#f1c40f','#b7b42b','#27ae60','#1a8a4a'][Math.min(s - 1, 5)] || '#e0e0e0';
+}
+</script>
+</body>
+</html>
